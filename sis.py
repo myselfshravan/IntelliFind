@@ -1,18 +1,19 @@
-import streamlit as st
+from datetime import date
+
 import requests
-from datetime import datetime, date, timedelta
+import streamlit as st
 
 st.write('''## Welcome to Portal!''')
 
 usn = st.text_input("Please enter your USN")
-dob = st.date_input("Please enter your DOB", date(2003, 5, 21))
-usn = "1ms21ci049"
+dob = st.date_input("Please enter your DOB", value=None, min_value=date(1980, 1, 1))
 
-submit_button = st.button("Send GET Request")
+submit_button = st.button("Send GET Request", disabled=not usn or dob is None)
 if submit_button:
     try:
         response = requests.get(
-            f"https://upylba53h2.execute-api.us-east-1.amazonaws.com/sis?usn={usn}&dob={dob}")
+            "https://upylba53h2.execute-api.us-east-1.amazonaws.com/sis",
+            params={"usn": usn.strip(), "dob": dob}, timeout=15)
         st.write(response)
         if response.status_code == 200:
             data = response.json()
@@ -52,22 +53,21 @@ if submit_button:
             st.success("GET request sent successfully.")
         else:
             st.error(f"Error sending GET request. Status code: {response.status_code}")
-    except Exception as e:
-        st.error(f"Error sending GET request: {str(e)}")
+    except (requests.RequestException, ValueError, KeyError) as e:
+        st.error(f"Error sending GET request: {e}")
 
 hide_streamlit_style = """
                     <style>
-                    # MainMenu {visibility: hidden;}
+                    #MainMenu {visibility: hidden;}
                     footer {visibility: hidden;}
                     footer:after {
-                    content:'Made by Team Wysteria'; 
+                    content:'Made by Team Wysteria';
                     visibility: visible;
-    	            display: block;
-    	            position: relative;
-    	            # background-color: red;
-    	            padding: 15px;
-    	            top: 2px;
-    	            }
+                    display: block;
+                    position: relative;
+                    padding: 15px;
+                    top: 2px;
+                    }
                     </style>
                     """
 st.markdown(hide_streamlit_style, unsafe_allow_html=True)
